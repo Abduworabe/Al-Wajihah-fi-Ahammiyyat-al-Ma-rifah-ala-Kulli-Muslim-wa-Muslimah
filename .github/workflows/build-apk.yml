@@ -1,0 +1,96 @@
+name: Build & Release Offline Android APK
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk-release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-apk:
+    name: Build Al-Wajibat-Al-Mutahattimat-v1.0.0.apk
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - name: Accept Android SDK licenses
+        run: |
+          SDKMANAGER=$(command -v sdkmanager || echo "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager")
+          if [ -x "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+          fi
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Verify ESLint passes
+        run: ./node_modules/.bin/eslint .
+
+      - name: Run Expo Android Prebuild
+        run: CI=1 npx expo prebuild --platform android --non-interactive
+
+      - name: Configure Gradle memory and mobile architectures
+        working-directory: android
+        run: |
+          if grep -q "^org.gradle.jvmargs=" gradle.properties; then
+            sed -i 's/^org\.gradle\.jvmargs=.*/org.gradle.jvmargs=-Xmx3072m -XX:MaxMetaspaceSize=768m/' gradle.properties
+          else
+            echo 'org.gradle.jvmargs=-Xmx3072m -XX:MaxMetaspaceSize=768m' >> gradle.properties
+          fi
+          if grep -q "^reactNativeArchitectures=" gradle.properties; then
+            sed -i 's/^reactNativeArchitectures=.*/reactNativeArchitectures=armeabi-v7a,arm64-v8a/' gradle.properties
+          else
+            echo 'reactNativeArchitectures=armeabi-v7a,arm64-v8a' >> gradle.properties
+          fi
+
+      - name: Build release APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon --max-workers=2
+
+      - name: Stage release APK artifact
+        run: |
+          mkdir -p staged_apks
+          cp "android/app/build/outputs/apk/release/app-release.apk" "staged_apks/Al-Wajibat-Al-Mutahattimat-v1.0.0.apk"
+          ls -lh "staged_apks/Al-Wajibat-Al-Mutahattimat-v1.0.0.apk"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk-al-wajibat-al-mutahattimat
+          path: staged_apks/Al-Wajibat-Al-Mutahattimat-v1.0.0.apk
+          retention-days: 90
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: Al-Wajibat Al-Mutahattimat v1.0.0 (Offline APK)
+          files: staged_apks/Al-Wajibat-Al-Mutahattimat-v1.0.0.apk
