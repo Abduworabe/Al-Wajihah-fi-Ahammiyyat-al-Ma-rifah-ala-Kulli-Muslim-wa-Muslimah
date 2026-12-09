@@ -16,13 +16,13 @@ export const COURSE = {
   ustaz_ar: 'أبو إبراهيم سلطان الحبشي',
   ustaz_en: 'Abu Ibrahim Sultan Al-Habashi',
   description_am:
-    'የኢማም ሙሐመድ ኢብኑ ዐብዱል-ወሃብ «አል-ዋጂባት አል-ሙተሐቲማት አል-መዕሪፋ ዐላ ኩሊ ሙስሊም ወሙስሊማ» ኪታብ (በሸይኽ ዐብዱላህ አል-ቀርዓዊ የተዘጋጀ) በአቡ ኢብራሂም ሱልጣን አል-ሐበሺይ የተሰጠ 24 ክፍሎች የድምፅ ማብራሪያ (20 ሰዓት ከ01 ደቂቃ) ከሙሉ 33 ገጽ ኪታብ ጋር — 100% ያለ ኢንተርኔት (Offline) ይሰራል።',
+    'የኢማም ሙሐመድ ኢብኑ ዐብዱል-ወሃብ «አል-ዋጂባት አል-ሙተሐቲማት አል-መዕሪፋ ዐላ ኩሊ ሙስሊም ወሙስሊማ» ኪታብ (በሸይኽ ዐብዱላህ አል-ቀርዓዊ የተዘጋጀ) በአቡ ኢብራሂም ሱልጣን አል-ሐበሺይ የተሰጠ 25 ክፍሎች የድምፅ ማብራሪያ (21 ሰዓት ከ19 ደቂቃ) ከሙሉ 33 ገጽ ኪታብ ጋር — 100% ያለ ኢንተርኔት (Offline) ይሰራል።',
   description_ar:
-    'الشرح الصوتي لكتاب «الواجبات المتحتمات المعرفة على كل مسلم ومسلمة» من كلام الإمام محمد بن عبد الوهاب (جمع وترتيب: عبد الله بن إبراهيم القرعاوي) بصوت أبي إبراهيم سلطان الحبشي في 24 درساً (20 ساعة ودقيقة واحدة) مع نسخة كاملة من الكتاب (33 صفحة) — يعمل بالكامل دون إنترنت.',
+    'الشرح الصوتي لكتاب «الواجبات المتحتمات المعرفة على كل مسلم ومسلمة» من كلام الإمام محمد بن عبد الوهاب (جمع وترتيب: عبد الله بن إبراهيم القرعاوي) بصوت أبي إبراهيم سلطان الحبشي في 25 درساً (21 ساعة و19 دقيقة) مع نسخة كاملة من الكتاب (33 صفحة) — يعمل بالكامل دون إنترنت.',
   description_en:
-    'Audio explanation of Al-Wajibat Al-Mutahattimat Al-Ma\'rifah \'ala Kulli Muslim wa Muslimah (from Imam Muhammad ibn Abd Al-Wahhab, compiled by Abdullah Al-Qar\'awi), taught by Abu Ibrahim Sultan Al-Habashi in 24 lessons (20h 01m) with the complete 33-page Kitab — 100% offline.',
+    'Audio explanation of Al-Wajibat Al-Mutahattimat Al-Ma\'rifah \'ala Kulli Muslim wa Muslimah (from Imam Muhammad ibn Abd Al-Wahhab, compiled by Abdullah Al-Qar\'awi), taught by Abu Ibrahim Sultan Al-Habashi in 25 lessons (21h 19m) with the complete 33-page Kitab — 100% offline.',
   pdfPages: 33,
-  totalDurationLabel: '20h 01m',
+  totalDurationLabel: '21h 19m',
   palette: {
     primary: '#059669',
     primaryBright: '#10B981',
@@ -53,6 +53,18 @@ export const COURSE = {
 };
 
 export const LESSONS = [
+  {
+    id: 'wajibat_l001',
+    partNumber: 1,
+    partLabel: '001',
+    title_am: 'ክፍል 001 — አል-ዋጂባት አል-ሙተሐቲማት',
+    title_ar: 'الدرس 001 — الواجبات المتحتمات المعرفة',
+    title_en: 'Part 001 — Al-Wajibat Al-Mutahattimat',
+    durationSec: 4701,
+    durationFormatted: '1:18:21',
+    sizeMB: 4.36,
+    audioAsset: require('../../assets/audio/lesson_001.ogg'),
+  },
   {
     id: 'wajibat_l002',
     partNumber: 2,
