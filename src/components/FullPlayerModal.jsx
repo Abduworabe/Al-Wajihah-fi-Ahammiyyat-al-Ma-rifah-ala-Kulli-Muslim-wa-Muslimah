@@ -17,6 +17,7 @@ import { useApp } from '../context/AppContext';
 import { useAudioPlayer } from '../context/AudioPlayerContext';
 import { shareLessonAudio } from '../utils/pdfBridge';
 import { useResponsive } from '../utils/responsive';
+import { AudioVisualizer } from './AudioVisualizer';
 
 const formatTime = (secs) => {
   const s = Math.max(0, Math.floor(secs || 0));
@@ -212,12 +213,21 @@ export const FullPlayerModal = () => {
           scrollEnabled={dragSec === null}
         >
           <View style={styles.innerWrap}>
-            <View style={[styles.coverFrame, { borderColor: palette.accentBright }]}>
+            <LinearGradient
+              colors={palette.goldGradient}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={{ borderRadius: 27, padding: 3, elevation: 10, shadowColor: '#F59E0B', shadowOpacity: 0.35, shadowRadius: 14 }}
+            >
               <Image
                 source={course.coverImage}
                 style={{ width: artworkSize, height: artworkSize, borderRadius: 24 }}
                 resizeMode="cover"
               />
+            </LinearGradient>
+
+            <View style={{ marginTop: 14, alignItems: 'center' }}>
+              <AudioVisualizer isPlaying={isPlaying} height={24} barWidth={4} gap={4} />
             </View>
 
             <View style={styles.infoBlock}>

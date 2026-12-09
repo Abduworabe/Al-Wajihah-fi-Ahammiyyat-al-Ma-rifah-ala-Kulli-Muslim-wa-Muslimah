@@ -15,6 +15,30 @@ import { useApp } from '../context/AppContext';
 import { useAudioPlayer } from '../context/AudioPlayerContext';
 import { shareLessonAudio } from '../utils/pdfBridge';
 import { useResponsive } from '../utils/responsive';
+import { AudioVisualizer } from '../components/AudioVisualizer';
+
+const DAILY_QUOTES = [
+  {
+    ar: '«فَاعْلَمْ أَنَّهُ لَا إِلَٰهَ إِلَّا اللَّهُ» — محمد: ١٩',
+    am: '«ከአላህ በቀር ሌላ አምላክ እንደሌለ ዕወቅ» — ሱረቱ ሙሐመድ 19',
+    en: '"So know that there is no deity worthy of worship except Allah." — Quran 47:19',
+  },
+  {
+    ar: '«مَنْ يُرِدِ اللَّهُ بِهِ خَيْرًا يُفَقِّهْهُ فِي الدِّينِ» — متفق عليه',
+    am: '«አላህ መልካም የሻለትን ሰው የዲን ዕውቀት ይሰጠዋል።» — ቡኻሪና ሙስሊም',
+    en: '"Whomever Allah intends goodness for, He grants them understanding of the religion." — Bukhari & Muslim',
+  },
+  {
+    ar: '«طَلَبُ الْعِلْمِ فَرِيضَةٌ عَلَى كُلِّ مُسْلِمٍ»',
+    am: '«ዕውቀትን መፈለግ በእያንዳንዱ ሙስሊም ላይ ግዴታ ነው።»',
+    en: '"Seeking knowledge is an obligation upon every Muslim."',
+  },
+  {
+    ar: '«سَلُوا اللَّهَ عِلْمًا نَافِعًا»',
+    am: '«አላህን ጠቃሚ ዕውቀትን ለምኑት።»',
+    en: '"Ask Allah for beneficial knowledge."',
+  },
+];
 
 const fmtMmSs = (secs) => {
   const s = Math.max(0, Math.floor(secs || 0));
@@ -46,7 +70,9 @@ export const LessonsScreen = () => {
   const { isSmallPhone, isTablet, horizontalPadding } = useResponsive(760);
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('all');
+  const [quoteIdx, setQuoteIdx] = useState(0);
   const isDark = theme === 'dark';
+  const activeQuote = DAILY_QUOTES[quoteIdx % DAILY_QUOTES.length];
 
   const completedCount = completedIds.size;
   const totalCount = lessons.length;
@@ -188,11 +214,50 @@ export const LessonsScreen = () => {
             onPress={() => setActiveTab('kitab')}
             activeOpacity={0.86}
           >
-            <Ionicons name="book-outline" size={16} color="#FFFFFF" />
-            <Text style={styles.secondaryBtnText} numberOfLines={1}>{t.openKitab}</Text>
+            <LinearGradient
+              colors={palette.goldGradient}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              style={styles.secondaryBtnGrad}
+            >
+              <Ionicons name="book" size={16} color="#FFFFFF" />
+              <Text style={styles.secondaryBtnText} numberOfLines={1}>{t.openKitab}</Text>
+            </LinearGradient>
           </TouchableOpacity>
         </View>
       </LinearGradient>
+
+      {/* Interactive Daily Knowledge Card */}
+      <TouchableOpacity
+        activeOpacity={0.88}
+        onPress={() => setQuoteIdx((prev) => (prev + 1) % DAILY_QUOTES.length)}
+      >
+        <LinearGradient
+          colors={isDark ? ['#1E1B4B', '#0F172A'] : ['#EEF2FF', '#ECFEFF']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={[
+            styles.quoteBanner,
+            { borderColor: isDark ? '#4338CA' : '#A5B4FC' },
+          ]}
+        >
+          <View style={[styles.quoteTopRow, isRTL && styles.rtlRow]}>
+            <View style={styles.quoteBadge}>
+              <Ionicons name="sparkles" size={12} color="#FFFFFF" />
+              <Text style={styles.quoteBadgeText}>
+                {language === 'ar' ? 'فائدة' : language === 'en' ? 'Tap for Reminder' : 'ዕለታዊ ማስታወሻ'}
+              </Text>
+            </View>
+            <Ionicons name="refresh-circle" size={20} color={isDark ? '#A5B4FC' : '#4F46E5'} />
+          </View>
+          <Text style={[styles.quoteArText, isDark && { color: '#FDE68A' }]}>{activeQuote.ar}</Text>
+          {language !== 'ar' && (
+            <Text style={[styles.quoteTransText, isDark && { color: '#CBD5E1' }, isRTL && { textAlign: 'right' }]}>
+              {language === 'en' ? activeQuote.en : activeQuote.am}
+            </Text>
+          )}
+        </LinearGradient>
+      </TouchableOpacity>
 
       {!currentLesson && lastPlayedLessonId && savedResumeSec > 5 && resumeLesson && (
         <TouchableOpacity
@@ -307,21 +372,25 @@ export const LessonsScreen = () => {
       >
         <View style={[styles.lessonRow, isRTL && styles.rtlRow]}>
           {isActive ? (
-            <LinearGradient colors={palette.buttonGradient} style={styles.partBadge}>
-              <Ionicons name={isPlaying ? 'stats-chart' : 'pause'} size={16} color="#FFFFFF" />
+            <LinearGradient colors={palette.goldGradient} style={styles.partBadge}>
+              <AudioVisualizer
+                isPlaying={isPlaying}
+                height={18}
+                barWidth={3}
+                gap={2}
+                colors={['#FFFFFF', '#FEF08A', '#FFFFFF', '#ECFDF5']}
+              />
             </LinearGradient>
           ) : (
-            <View
-              style={[
-                styles.partBadge,
-                {
-                  backgroundColor: isDone
-                    ? palette.emerald
-                    : isDark
-                      ? palette.primarySoftDark
-                      : palette.primarySoft,
-                },
-              ]}
+            <LinearGradient
+              colors={
+                isDone
+                  ? ['#10B981', '#059669']
+                  : isDark
+                    ? ['#1E293B', '#312E81']
+                    : ['#E0F2FE', '#D1FAE5']
+              }
+              style={styles.partBadge}
             >
               <Text
                 style={[
@@ -331,7 +400,7 @@ export const LessonsScreen = () => {
               >
                 {item.partLabel}
               </Text>
-            </View>
+            </LinearGradient>
           )}
 
           <View style={[styles.lessonBody, isRTL && { alignItems: 'flex-end' }]}>
@@ -523,16 +592,58 @@ const styles = StyleSheet.create({
   primaryBtnText: { color: '#FFFFFF', fontSize: 12.5, fontWeight: '900' },
   secondaryBtn: {
     flex: 1,
+    borderRadius: 13,
+    overflow: 'hidden',
+    elevation: 4,
+  },
+  secondaryBtnGrad: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
     paddingVertical: 11.5,
     paddingHorizontal: 8,
-    borderRadius: 13,
-    backgroundColor: 'rgba(255,255,255,0.16)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.28)',
+  },
+  quoteBanner: {
+    borderRadius: 18,
+    borderWidth: 1.2,
+    padding: 13,
+    marginBottom: 10,
+    elevation: 3,
+    shadowColor: '#4F46E5',
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 },
+  },
+  quoteTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 6,
+  },
+  quoteBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: '#4F46E5',
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+    borderRadius: 10,
+  },
+  quoteBadgeText: { color: '#FFFFFF', fontSize: 10.5, fontWeight: '800' },
+  quoteArText: {
+    fontSize: 14.5,
+    fontWeight: '800',
+    color: '#1E1B4B',
+    textAlign: 'center',
+    lineHeight: 22,
+  },
+  quoteTransText: {
+    fontSize: 11.5,
+    fontWeight: '600',
+    color: '#475569',
+    textAlign: 'center',
+    marginTop: 4,
   },
   secondaryBtnText: { color: '#FFFFFF', fontSize: 12.5, fontWeight: '800' },
   resumeBanner: {

@@ -91,7 +91,7 @@ export async function shareLessonAudio(lesson, label) {
       return false;
     }
     await Sharing.shareAsync(localUri, {
-      mimeType: 'audio/mpeg',
+      mimeType: 'audio/ogg',
       dialogTitle: label || lesson.title_am,
     });
     return true;
